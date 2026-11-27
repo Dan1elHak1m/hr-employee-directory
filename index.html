@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HR Employee Directory | Daniel Hakim</title>
+  <meta name="description" content="A clean HR employee directory demo with add, edit, delete, search, filters, sorting and CSV export. Built with HTML, CSS and JavaScript.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">HR</span>
+        <div>
+          <h1>Employee Directory</h1>
+          <p>Human Resources Digitalisation Demo</p>
+        </div>
+      </div>
+      <button id="addBtn" class="btn btn-primary" type="button">+ Add employee</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <section class="stats" aria-label="Summary">
+      <div class="stat">
+        <span class="stat-label">Total employees</span>
+        <strong class="stat-value" id="statTotal">0</strong>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Active</span>
+        <strong class="stat-value" id="statActive">0</strong>
+      </div>
+      <div class="stat">
+        <span class="stat-label">On leave</span>
+        <strong class="stat-value" id="statLeave">0</strong>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Departments</span>
+        <strong class="stat-value" id="statDepts">0</strong>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Employee records">
+      <div class="toolbar">
+        <div class="field grow">
+          <label for="search">Search</label>
+          <input id="search" type="search" placeholder="Name, email, ID or position (press /)" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="filterDept">Department</label>
+          <select id="filterDept"></select>
+        </div>
+        <div class="field">
+          <label for="filterStatus">Status</label>
+          <select id="filterStatus"></select>
+        </div>
+        <div class="toolbar-actions">
+          <button id="exportBtn" class="btn" type="button">Export CSV</button>
+          <button id="resetBtn" class="btn btn-ghost" type="button">Reset demo data</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="table">
+          <thead>
+            <tr>
+              <th scope="col" aria-sort="ascending"><button class="th-btn" type="button" data-sort="name">Employee</button></th>
+              <th scope="col"><button class="th-btn" type="button" data-sort="id">ID</button></th>
+              <th scope="col"><button class="th-btn" type="button" data-sort="department">Department</button></th>
+              <th scope="col"><button class="th-btn" type="button" data-sort="position">Position</button></th>
+              <th scope="col"><button class="th-btn" type="button" data-sort="status">Status</button></th>
+              <th scope="col"><button class="th-btn" type="button" data-sort="joined">Joined</button></th>
+              <th scope="col" class="col-actions"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+
+      <div id="empty" class="empty" hidden>
+        <strong>No employees found</strong>
+        <p>Try a different search or clear the filters.</p>
+      </div>
+
+      <div class="pager">
+        <span id="pagerInfo" aria-live="polite"></span>
+        <div class="pager-buttons">
+          <button id="prevBtn" class="btn btn-small" type="button">Previous</button>
+          <button id="nextBtn" class="btn btn-small" type="button">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <p class="note">
+      All names and details are fictional sample data. Records are saved in your own browser only (localStorage), so nothing is sent to a server.
+    </p>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      Built by <strong>Daniel Hakim</strong> with HTML, CSS and JavaScript &middot;
+      <a href="https://github.com/Dan1elHak1m" target="_blank" rel="noopener">github.com/Dan1elHak1m</a>
+    </div>
+  </footer>
+
+  <!-- Add / edit employee -->
+  <dialog id="formDialog" aria-labelledby="formTitle">
+    <form id="empForm" novalidate>
+      <div class="dialog-head">
+        <h2 id="formTitle">Add employee</h2>
+        <button class="icon-btn" type="button" id="closeForm" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field full">
+          <label for="fName">Full name <span class="req">*</span></label>
+          <input id="fName" type="text" autocomplete="off" aria-describedby="err-fName">
+          <span class="error" id="err-fName"></span>
+        </div>
+        <div class="field">
+          <label for="fEmail">Email <span class="req">*</span></label>
+          <input id="fEmail" type="email" autocomplete="off" aria-describedby="err-fEmail">
+          <span class="error" id="err-fEmail"></span>
+        </div>
+        <div class="field">
+          <label for="fPhone">Phone</label>
+          <input id="fPhone" type="tel" autocomplete="off" placeholder="e.g. 012-345 6789" aria-describedby="err-fPhone">
+          <span class="error" id="err-fPhone"></span>
+        </div>
+        <div class="field">
+          <label for="fDept">Department <span class="req">*</span></label>
+          <select id="fDept" aria-describedby="err-fDept"></select>
+          <span class="error" id="err-fDept"></span>
+        </div>
+        <div class="field">
+          <label for="fPosition">Position <span class="req">*</span></label>
+          <input id="fPosition" type="text" autocomplete="off" aria-describedby="err-fPosition">
+          <span class="error" id="err-fPosition"></span>
+        </div>
+        <div class="field">
+          <label for="fStatus">Status <span class="req">*</span></label>
+          <select id="fStatus" aria-describedby="err-fStatus"></select>
+          <span class="error" id="err-fStatus"></span>
+        </div>
+        <div class="field">
+          <label for="fJoined">Date joined <span class="req">*</span></label>
+          <input id="fJoined" type="date" aria-describedby="err-fJoined">
+          <span class="error" id="err-fJoined"></span>
+        </div>
+      </div>
+
+      <div class="dialog-foot">
+        <button class="btn btn-ghost" type="button" id="cancelForm">Cancel</button>
+        <button class="btn btn-primary" type="submit" id="saveBtn">Save employee</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Confirm dialog -->
+  <dialog id="confirmDialog" aria-labelledby="confirmTitle">
+    <div class="dialog-head">
+      <h2 id="confirmTitle">Are you sure?</h2>
+    </div>
+    <p id="confirmText" class="confirm-text"></p>
+    <div class="dialog-foot">
+      <button class="btn btn-ghost" type="button" id="confirmCancel">Cancel</button>
+      <button class="btn btn-danger" type="button" id="confirmOk">Confirm</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
